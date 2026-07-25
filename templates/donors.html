@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}Donors{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Donor Records</h2>
+
+<!-- SEARCH + FILTER FORM
+     method="GET" is important here: it puts all the field values into the
+     URL as ?search=...&blood_group=... which means the results are
+     bookmarkable/shareable AND the Previous/Next pagination links below
+     can reuse the same filters. -->
+<form method="GET" action="{{ url_for('donors') }}" class="card p-3 mb-4 filter-card">
+    <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-3">
+            <label class="form-label small mb-1">Search</label>
+            <input type="text" name="search" class="form-control" placeholder="Name, phone or city"
+                   value="{{ search }}">
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small mb-1">Blood Group</label>
+            <select name="blood_group" class="form-select">
+                <option value="">All</option>
+                {% for bg in blood_groups %}
+                    <option value="{{ bg }}" {% if bg == selected_blood_group %}selected{% endif %}>{{ bg }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small mb-1">City</label>
+            <select name="city" class="form-select">
+                <option value="">All</option>
+                {% for c in cities %}
+                    <option value="{{ c }}" {% if c == selected_city %}selected{% endif %}>{{ c }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small mb-1">Availability</label>
+            <select name="availability" class="form-select">
+                <option value="">All</option>
+                <option value="available" {% if selected_availability == 'available' %}selected{% endif %}>Available</option>
+                <option value="unavailable" {% if selected_availability == 'unavailable' %}selected{% endif %}>Unavailable</option>
+            </select>
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small mb-1">Sort</label>
+            <select name="sort" class="form-select">
+                <option value="">Newest first</option>
+                <option value="name_asc" {% if selected_sort == 'name_asc' %}selected{% endif %}>Name (A-Z)</option>
+                <option value="name_desc" {% if selected_sort == 'name_desc' %}selected{% endif %}>Name (Z-A)</option>
+                <option value="age" {% if selected_sort == 'age' %}selected{% endif %}>Age</option>
+                <option value="last_donation" {% if selected_sort == 'last_donation' %}selected{% endif %}>Last Donation Date</option>
+                <option value="blood_group" {% if selected_sort == 'blood_group' %}selected{% endif %}>Blood Group</option>
+            </select>
+        </div>
+        <div class="col-12 col-md-1 d-grid">
+            <button type="submit" class="btn btn-danger"><i class="bi bi-search"></i></button>
+        </div>
+    </div>
+</form>
+
+<!-- TABLE
+     table-responsive wraps the table in a scrollable container on narrow
+     screens instead of squashing/breaking the layout — that's the
+     accessibility/responsiveness piece for tabular data specifically. -->
+<div class="table-responsive">
+    <table class="table table-hover align-middle bg-white">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Blood Group</th>
+                <th>City</th>
+                <th>Phone</th>
+                <th>Available</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for donor in donors %}
+            <tr>
+                <td>{{ donor.name }}</td>
+                <td><span class="badge blood-badge blood-{{ donor.blood_group|replace('+','plus')|replace('-','minus') }}">{{ donor.blood_group }}</span></td>
+                <td>{{ donor.city }}</td>
+                <td>{{ donor.phone }}</td>
+                <td>
+                    {% if donor.available %}
+                        <span class="badge rounded-pill text-bg-success">🟢 Available</span>
+                    {% else %}
+                        <span class="badge rounded-pill text-bg-danger">🔴 Unavailable</span>
+                    {% endif %}
+                </td>
+                <td class="text-end">
+                    <a href="{{ url_for('edit_donor', donor_id=donor.id) }}"
+                       class="btn btn-sm btn-outline-primary" aria-label="Edit {{ donor.name }}">
+                        <i class="bi bi-pencil-square"></i> Edit
+                    </a>
+                    <!-- Delete triggers a Bootstrap modal instead of deleting
+                         immediately — this is the "Delete this donor? Cancel/Delete"
+                         confirmation popup from the spec. -->
+                    <button type="button" class="btn btn-sm btn-outline-danger"
+                            data-bs-toggle="modal" data-bs-target="#deleteModal{{ donor.id }}"
+                            aria-label="Delete {{ donor.name }}">
+                        <i class="bi bi-trash"></i> Delete
+                    </button>
+                </td>
+            </tr>
+
+            <!-- One confirmation modal per row, hidden until its Delete button is clicked. -->
+            <div class="modal fade" id="deleteModal{{ donor.id }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Delete this donor?</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            Are you sure you want to delete <strong>{{ donor.name }}</strong>? This can't be undone.
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <form method="POST" action="{{ url_for('delete_donor', donor_id=donor.id) }}">
+                                <button type="submit" class="btn btn-danger">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <tr>
+                <td colspan="6" class="text-center text-muted py-4">No donors found. Try adjusting your filters.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- PAGINATION -->
+{% if pagination.pages > 1 %}
+<nav aria-label="Donor list pagination">
+    <ul class="pagination justify-content-center">
+        <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+            <a class="page-link"
+               href="{{ url_for('donors', page=pagination.prev_num, search=search, blood_group=selected_blood_group, city=selected_city, availability=selected_availability, sort=selected_sort) if pagination.has_prev else '#' }}">
+                Previous
+            </a>
+        </li>
+        {% for p in pagination.iter_pages() %}
+            {% if p %}
+                <li class="page-item {% if p == pagination.page %}active{% endif %}">
+                    <a class="page-link"
+                       href="{{ url_for('donors', page=p, search=search, blood_group=selected_blood_group, city=selected_city, availability=selected_availability, sort=selected_sort) }}">
+                        {{ p }}
+                    </a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">…</span></li>
+            {% endif %}
+        {% endfor %}
+        <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+            <a class="page-link"
+               href="{{ url_for('donors', page=pagination.next_num, search=search, blood_group=selected_blood_group, city=selected_city, availability=selected_availability, sort=selected_sort) if pagination.has_next else '#' }}">
+                Next
+            </a>
+        </li>
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

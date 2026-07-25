@@ -1,0 +1,71 @@
+/* style.css
+   ---------
+   Bootstrap handles layout/responsiveness. This file only adds LifeLink's
+   own visual identity on top: brand color, card accents, and badge colors.
+*/
+
+:root {
+    --lifelink-red: #c62828;
+    --lifelink-red-dark: #8e0000;
+}
+
+body {
+    background-color: #f7f7f9;
+}
+
+/* NAVBAR */
+.lifelink-navbar {
+    background: linear-gradient(90deg, var(--lifelink-red-dark), var(--lifelink-red));
+}
+.lifelink-navbar .nav-link.active {
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+/* DASHBOARD STAT CARDS
+   A colored left border makes each card scannable at a glance, matching
+   the spec's "Blue / Green / Red / Yellow" card scheme. */
+.stat-card {
+    border: none;
+    border-left: 6px solid #ccc;
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+.stat-card .stat-label {
+    font-size: 0.9rem;
+    color: #6c757d;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+.stat-card .stat-value {
+    font-size: 2.2rem;
+    font-weight: 700;
+}
+.stat-card-blue   { border-left-color: #0d6efd; }
+.stat-card-green  { border-left-color: #198754; }
+.stat-card-red    { border-left-color: #dc3545; }
+.stat-card-yellow { border-left-color: #ffc107; }
+
+/* FILTER BAR */
+.filter-card {
+    background-color: #fff;
+    border: 1px solid #e9ecef;
+}
+
+/* BLOOD GROUP BADGES — color-coded per the spec (🟥 A+, 🟦 B+, 🟩 O+, 🟪 AB+) */
+.blood-badge {
+    font-size: 0.85rem;
+    padding: 0.4em 0.7em;
+}
+.blood-Aplus, .blood-Aminus  { background-color: #e57373; color: #fff; }
+.blood-Bplus, .blood-Bminus  { background-color: #64b5f6; color: #fff; }
+.blood-Oplus, .blood-Ominus  { background-color: #81c784; color: #fff; }
+.blood-ABplus, .blood-ABminus { background-color: #ba68c8; color: #fff; }
+
+/* Slightly larger tap targets on small screens for accessibility */
+@media (max-width: 576px) {
+    .btn {
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
+    }
+}

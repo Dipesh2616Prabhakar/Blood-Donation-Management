@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">🩸 Blood Donation Dashboard</h2>
+
+<!-- Bootstrap's grid: row + col-* splits the screen into 12 columns.
+     col-sm-6 col-lg-3 means: 1 card per row on tiny phones, 2 per row on
+     small screens, 4 per row on large screens — that's the "responsive"
+     part, handled entirely by Bootstrap's breakpoints, no media queries needed. -->
+<div class="row g-3">
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card stat-card-blue h-100">
+            <div class="card-body">
+                <div class="stat-label">Total Donors</div>
+                <div class="stat-value">{{ total_donors }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card stat-card-green h-100">
+            <div class="card-body">
+                <div class="stat-label">Available Donors</div>
+                <div class="stat-value">{{ available_donors }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card stat-card-red h-100">
+            <div class="card-body">
+                <div class="stat-label">Blood Groups</div>
+                <div class="stat-value">{{ blood_groups_count }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card stat-card-yellow h-100">
+            <div class="card-body">
+                <div class="stat-label">Cities Covered</div>
+                <div class="stat-value">{{ cities_count }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-5 text-center">
+    <a href="{{ url_for('donors') }}" class="btn btn-outline-danger me-2">
+        <i class="bi bi-people"></i> View All Donors
+    </a>
+    <a href="{{ url_for('add_donor') }}" class="btn btn-danger">
+        <i class="bi bi-plus-circle"></i> Add New Donor
+    </a>
+</div>
+{% endblock %}

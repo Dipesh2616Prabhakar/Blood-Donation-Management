@@ -1,0 +1,15 @@
+# Virtual environment
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Database (each dev should generate their own local copy)
+instance/
+database.db
+
+# Editor/OS files
+.vscode/
+.DS_Store
